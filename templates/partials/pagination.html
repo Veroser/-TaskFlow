@@ -1,0 +1,24 @@
+{% if page_obj.paginator.num_pages > 1 %}
+  <nav class="pagination" aria-label="Пагинация">
+    {% if page_obj.has_previous %}
+      <a class="page-link" href="?{{ querystring }}&page={{ page_obj.previous_page_number }}" aria-label="Назад">&larr;</a>
+    {% else %}
+      <span class="page-link disabled">&larr;</span>
+    {% endif %}
+
+    {% for num in page_obj.paginator.page_range %}
+      {% if num == page_obj.number %}
+        <span class="page-link active">{{ num }}</span>
+      {% elif num > page_obj.number|add:"-3" and num < page_obj.number|add:"3" %}
+        <a class="page-link" href="?{{ querystring }}&page={{ num }}">{{ num }}</a>
+      {% endif %}
+    {% endfor %}
+
+    {% if page_obj.has_next %}
+      <a class="page-link" href="?{{ querystring }}&page={{ page_obj.next_page_number }}" aria-label="Вперёд">&rarr;</a>
+    {% else %}
+      <span class="page-link disabled">&rarr;</span>
+    {% endif %}
+  </nav>
+  <p class="page-info text-right">Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</p>
+{% endif %}

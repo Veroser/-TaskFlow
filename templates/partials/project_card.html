@@ -1,0 +1,14 @@
+{% load task_extras %}
+<a class="project-card {% if project.is_archived %}is-archived{% endif %}" href="{{ project.get_absolute_url }}" style="--project-color: {{ project.color }}">
+  <div class="project-top">
+    <span class="project-dot"></span>
+    <span class="project-name">{{ project.name }}</span>
+    {% if project.is_archived %}<span class="badge badge-todo" style="margin-left:auto">Архив</span>{% endif %}
+  </div>
+  <p class="project-desc">{{ project.description|default:"Без описания" }}</p>
+  <div class="progress"><span style="width: {{ project.done_count|percent:project.total_count }}%"></span></div>
+  <div class="project-foot">
+    <span>{{ project.done_count }} из {{ project.total_count }} задач</span>
+    <span>{{ project.done_count|percent:project.total_count }}%</span>
+  </div>
+</a>

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}404 — страница не найдена{% endblock %}
+{% block page_title %}Ошибка 404{% endblock %}
+
+{% block content %}
+<div class="error-page">
+  <div class="error-code">404</div>
+  <h1>Страница не найдена</h1>
+  <p>Возможно, ссылка устарела или объект был удалён. Проверьте адрес и попробуйте снова.</p>
+  <div class="error-actions">
+    <a class="btn btn-primary" href="{% url 'tasks:home' %}">На главную</a>
+    {% if user.is_authenticated %}<a class="btn btn-ghost" href="{% url 'tasks:dashboard' %}">В дашборд</a>{% endif %}
+  </div>
+</div>
+{% endblock %}

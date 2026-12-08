@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} — TaskFlow{% endblock %}
+{% block page_title %}Задачи{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs">
+  <a href="{% url 'tasks:task_list' %}">Все задачи</a>
+  <span class="sep">/</span>
+  <span>{% if task %}{{ task.project.name }}{% else %}Новая задача{% endif %}</span>
+</div>
+
+<div class="page-head">
+  <div>
+    <h1 class="page-title">{{ title }}</h1>
+    <p class="page-sub">Задача должна принадлежать проекту. Дедлайн не может быть в прошлом.</p>
+  </div>
+</div>
+
+{% if not has_projects %}
+  <div class="empty">
+    <div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+    <h3>Сначала создайте проект</h3>
+    <p>Каждая задача хранится внутри проекта — так удобнее фильтровать и считать прогресс.</p>
+    <a class="btn btn-primary" href="{% url 'tasks:project_create' %}">Создать проект</a>
+  </div>
+{% else %}
+  <div class="card form-card">
+    {% if form.non_field_errors %}
+      <div class="form-alert">{% for error in form.non_field_errors %}{{ error }}{% endfor %}</div>
+    {% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="form-grid">
+        <div class="form-field full">
+          <label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+          {{ form.title }}
+          {% for error in form.title.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        </div>
+
+        <div class="form-field">
+          <label for="{{ form.project.id_for_label }}">{{ form.project.label }}</label>
+          {{ form.project }}
+          {% for error in form.project.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        </div>
+
+        <div class="form-field">
+          <label for="{{ form.due_date.id_for_label }}">{{ form.due_date.label }}</label>
+          {{ form.due_date }}
+          <span class="helptext">{{ form.due_date.help_text }}</span>
+          {% for error in form.due_date.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        </div>
+
+        <div class="form-field">
+          <label for="{{ form.status.id_for_label }}">{{ form.status.label }}</label>
+          {{ form.status }}
+          {% for error in form.status.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        </div>
+
+        <div class="form-field">
+          <label for="{{ form.priority.id_for_label }}">{{ form.priority.label }}</label>
+          {{ form.priority }}
+          <span class="helptext">Критические задачи подсвечиваются на дашборде.</span>
+          {% for error in form.priority.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        </div>
+
+        <div class="form-field full">
+          <label for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+          {{ form.description }}
+          {% for error in form.description.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+        <a class="btn btn-ghost" href="{% if task %}{{ task.get_absolute_url }}{% else %}{% url 'tasks:task_list' %}{% endif %}">Отмена</a>
+      </div>
+    </form>
+  </div>
+{% endif %}
+{% endblock %}

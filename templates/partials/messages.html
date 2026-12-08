@@ -1,0 +1,10 @@
+{% if messages %}
+  <div class="toasts" role="status" aria-live="polite">
+    {% for message in messages %}
+      <div class="toast toast-{{ message.tags|default:'info' }}">
+        <span>{{ message }}</span>
+        <button type="button" class="toast-close" data-toast-close aria-label="Закрыть">&times;</button>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}

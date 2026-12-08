@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load task_extras %}
+
+{% block title %}{{ project.name }} — TaskFlow{% endblock %}
+{% block page_title %}Проект{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs">
+  <a href="{% url 'tasks:project_list' %}">Проекты</a>
+  <span class="sep">/</span>
+  <span>{{ project.name }}</span>
+</div>
+
+<section class="project-hero" style="--project-color: {{ project.color }}">
+  <div class="project-hero-main">
+    <div class="project-mark">{{ project.name|first|upper }}</div>
+    <div>
+      <h1>{{ project.name }}</h1>
+      <p class="page-sub">{{ project.description|default:"Без описания" }}</p>
+      <div class="project-stats">
+        <div class="project-stat"><strong>{{ counters.total }}</strong><span>Задач</span></div>
+        <div class="project-stat"><strong style="color: var(--green)">{{ counters.done }}</strong><span>Готово</span></div>
+        <div class="project-stat"><strong style="color: var(--red)">{{ counters.overdue }}</strong><span>Просрочено</span></div>
+        <div class="project-stat"><strong>{{ project.progress }}%</strong><span>Прогресс</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="project-hero-actions">
+    <a class="btn btn-primary btn-sm" href="{% url 'tasks:task_create' %}?project={{ project.pk }}">+ Задача</a>
+    <a class="btn btn-soft btn-sm" href="{% url 'tasks:project_update' project.pk %}">Редактировать</a>
+    <form method="post" action="{% url 'tasks:project_toggle_archive' project.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="btn btn-ghost btn-sm" type="submit">{% if project.is_archived %}Вернуть из архива{% else %}В архив{% endif %}</button>
+    </form>
+    <a class="btn btn-ghost btn-sm" href="{% url 'tasks:project_delete' project.pk %}">Удалить</a>
+  </div>
+</section>
+
+<div class="progress" style="height: 8px; margin-bottom: 24px; --project-color: {{ project.color }}">
+  <span style="width: {{ project.progress }}%"></span>
+</div>
+
+{% if project.is_archived %}
+  <div class="form-note">Проект находится в архиве: он скрыт с дашборда, но задачи доступны по прямой ссылке.</div>
+{% endif %}
+
+<form method="get" class="filters">
+  <div class="filter-field filter-grow">
+    <label for="q">Поиск</label>
+    <input class="input" id="q" type="search" name="q" value="{{ query }}" placeholder="Название или описание">
+  </div>
+  <div class="filter-field">
+    <label for="status">Статус</label>
+    <select id="status" name="status">
+      <option value="">Все</option>
+      {% for value, label in status_choices %}
+        <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter-field">
+    <label for="priority">Приоритет</label>
+    <select id="priority" name="priority">
+      <option value="">Все</option>
+      {% for value, label in priority_choices %}
+        <option value="{{ value }}" {% if priority == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter-field">
+    <label for="ordering">Сортировка</label>
+    <select id="ordering" name="ordering">
+      <option value="-created_at" {% if ordering == "-created_at" %}selected{% endif %}>Сначала новые</option>
+      <option value="due_date" {% if ordering == "due_date" %}selected{% endif %}>По дедлайну</option>
+      <option value="priority" {% if ordering == "priority" %}selected{% endif %}>По приоритету</option>
+      <option value="title" {% if ordering == "title" %}selected{% endif %}>По названию</option>
+    </select>
+  </div>
+  <button class="btn btn-soft" type="submit">Применить</button>
+  {% if query or status or priority %}
+    <a class="btn btn-ghost" href="{{ request.path }}">Сбросить</a>
+  {% endif %}
+</form>
+
+{% if tasks %}
+  <div class="task-list">
+    {% for task in tasks %}
+      {% include "partials/task_item.html" with task=task %}
+    {% endfor %}
+  </div>
+  {% include "partials/pagination.html" %}
+{% else %}
+  <div class="empty">
+    <div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+    {% if query or status or priority %}
+      <h3>Задачи не найдены</h3>
+      <p>Под выбранные фильтры ничего не подходит.</p>
+      <a class="btn btn-soft" href="{{ request.path }}">Сбросить фильтры</a>
+    {% else %}
+      <h3>В проекте пока нет задач</h3>
+      <p>Добавьте первую задачу, укажите приоритет и дедлайн — всё остальное TaskFlow посчитает сам.</p>
+      <a class="btn btn-primary" href="{% url 'tasks:task_create' %}?project={{ project.pk }}">Добавить задачу</a>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} — TaskFlow{% endblock %}
+{% block page_title %}Проекты{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs">
+  <a href="{% url 'tasks:project_list' %}">Проекты</a>
+  <span class="sep">/</span>
+  <span>{% if project %}{{ project.name }}{% else %}Новый проект{% endif %}</span>
+</div>
+
+<div class="page-head">
+  <div>
+    <h1 class="page-title">{{ title }}</h1>
+    <p class="page-sub">Название должно быть уникальным среди ваших проектов.</p>
+  </div>
+</div>
+
+<div class="card form-card">
+  {% if form.non_field_errors %}
+    <div class="form-alert">
+      {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+    </div>
+  {% endif %}
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="form-grid">
+      <div class="form-field full">
+        <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+        {{ form.name }}
+        {% for error in form.name.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      </div>
+      <div class="form-field full">
+        <label for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+        {{ form.description }}
+        {% for error in form.description.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      </div>
+      <div class="form-field">
+        <label for="{{ form.color.id_for_label }}">{{ form.color.label }}</label>
+        {{ form.color }}
+        <span class="helptext">Цвет используется в карточке и метках проекта.</span>
+        {% for error in form.color.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+      <a class="btn btn-ghost" href="{% if project %}{{ project.get_absolute_url }}{% else %}{% url 'tasks:project_list' %}{% endif %}">Отмена</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

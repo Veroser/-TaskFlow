@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}TaskFlow — задачи, проекты и дедлайны{% endblock %}
+{% block body_class %}landing-page{% endblock %}
+
+{% block content %}
+<div class="landing">
+  <section class="hero">
+    <div>
+      <span class="hero-tag">Учебный проект на Django</span>
+      <h1>Задачи, дедлайны и проекты — <em>в одном месте</em></h1>
+      <p>
+        TaskFlow помогает не терять из виду важное: раскладывайте работу по проектам,
+        расставляйте приоритеты и следите за сроками на одном экране.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="{% url 'accounts:register' %}">Начать бесплатно</a>
+        <a class="btn btn-ghost" href="{% url 'accounts:login' %}">У меня есть аккаунт</a>
+      </div>
+      <div class="hero-note">
+        <span><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg> Без ограничений</span>
+        <span><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg> Данные только ваши</span>
+        <span><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg> Работает в Docker</span>
+      </div>
+    </div>
+
+    <div class="hero-preview" aria-hidden="true">
+      <div class="window-bar">
+        <span class="window-dot"></span><span class="window-dot"></span><span class="window-dot"></span>
+        <span class="window-title">taskflow / dashboard</span>
+      </div>
+      <div class="preview-body">
+        <div class="preview-stats">
+          <div class="preview-stat"><strong>12</strong><span>Активные</span></div>
+          <div class="preview-stat"><strong style="color:#fb7185">2</strong><span>Просрочено</span></div>
+          <div class="preview-stat"><strong style="color:#3ddc97">28</strong><span>Готово</span></div>
+        </div>
+        <div class="preview-task">
+          <span class="preview-check"></span>
+          <div class="preview-lines">
+            <div class="preview-line" style="width:72%"></div>
+            <div class="preview-line short"></div>
+          </div>
+          <span class="preview-pill">Высокий</span>
+        </div>
+        <div class="preview-task">
+          <span class="preview-check"></span>
+          <div class="preview-lines">
+            <div class="preview-line" style="width:58%"></div>
+            <div class="preview-line short"></div>
+          </div>
+          <span class="preview-pill" style="color:#93c5fd;background:rgba(96,165,250,.15)">Средний</span>
+        </div>
+        <div class="preview-task">
+          <span class="preview-check done"></span>
+          <div class="preview-lines">
+            <div class="preview-line" style="width:64%;opacity:.55"></div>
+            <div class="preview-line short"></div>
+          </div>
+        </div>
+        <div class="preview-task">
+          <span class="preview-check"></span>
+          <div class="preview-lines">
+            <div class="preview-line" style="width:80%"></div>
+            <div class="preview-line short"></div>
+          </div>
+          <span class="preview-pill">Критический</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features">
+    <article class="feature">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      </div>
+      <h3>Проекты и прогресс</h3>
+      <p>Группируйте задачи по проектам и сразу видите, сколько сделано и сколько осталось.</p>
+    </article>
+    <article class="feature">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      </div>
+      <h3>Дедлайны под контролем</h3>
+      <p>Просроченные задачи подсвечиваются красным, а ближайшие — собираются в отдельный список.</p>
+    </article>
+    <article class="feature">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      </div>
+      <h3>Приоритеты и статистика</h3>
+      <p>Четыре уровня важности, фильтры, поиск и сводка по выполненным задачам за неделю.</p>
+    </article>
+  </section>
+
+  <section class="landing-band">
+    <div>
+      <h2>Готовы навести порядок в делах?</h2>
+      <p>Регистрация занимает меньше минуты — почта, логин и пароль.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'accounts:register' %}">Создать аккаунт</a>
+  </section>
+
+  <footer class="landing-footer">
+    TaskFlow · учебный проект · Python, Django, PostgreSQL, Docker
+  </footer>
+</div>
+{% endblock %}

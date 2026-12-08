@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load task_extras %}
+
+{% block title %}Проекты — TaskFlow{% endblock %}
+{% block page_title %}Проекты{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Проекты</h1>
+    <p class="page-sub">Группируйте задачи по направлениям и следите за прогрессом каждого проекта.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-primary" href="{% url 'tasks:project_create' %}">+ Новый проект</a>
+  </div>
+</div>
+
+<div class="chips">
+  <a class="chip {% if not show_archived %}active{% endif %}" href="{% url 'tasks:project_list' %}">Активные</a>
+  <a class="chip {% if show_archived %}active{% endif %}" href="{% url 'tasks:project_list' %}?archived=1">Архив{% if archived_count %} · {{ archived_count }}{% endif %}</a>
+</div>
+
+<form method="get" class="filters">
+  {% if show_archived %}<input type="hidden" name="archived" value="1">{% endif %}
+  <div class="filter-field filter-grow">
+    <label for="q">Поиск</label>
+    <input class="input" id="q" type="search" name="q" value="{{ query }}" placeholder="Название или описание проекта">
+  </div>
+  <button class="btn btn-soft" type="submit">Найти</button>
+  {% if query %}<a class="btn btn-ghost" href="{% url 'tasks:project_list' %}{% if show_archived %}?archived=1{% endif %}">Сбросить</a>{% endif %}
+</form>
+
+{% if projects %}
+  <div class="project-grid">
+    {% for project in projects %}
+      {% include "partials/project_card.html" with project=project %}
+    {% endfor %}
+  </div>
+  {% include "partials/pagination.html" %}
+{% else %}
+  <div class="empty">
+    <div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+    {% if query %}
+      <h3>Ничего не найдено</h3>
+      <p>По запросу «{{ query }}» проектов нет. Попробуйте изменить формулировку.</p>
+      <a class="btn btn-soft" href="{% url 'tasks:project_list' %}">Сбросить поиск</a>
+    {% elif show_archived %}
+      <h3>Архив пуст</h3>
+      <p>Проекты, которые вы отправите в архив, появятся здесь.</p>
+      <a class="btn btn-soft" href="{% url 'tasks:project_list' %}">К активным проектам</a>
+    {% else %}
+      <h3>Проектов пока нет</h3>
+      <p>Создайте первый проект — например, «Учёба» или «Работа» — и добавьте в него задачи.</p>
+      <a class="btn btn-primary" href="{% url 'tasks:project_create' %}">Создать проект</a>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

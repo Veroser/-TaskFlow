@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load task_extras %}
+
+{% block title %}{{ task.title }} — TaskFlow{% endblock %}
+{% block page_title %}Задача{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs">
+  <a href="{% url 'tasks:task_list' %}">Все задачи</a>
+  <span class="sep">/</span>
+  <a href="{{ task.project.get_absolute_url }}">{{ task.project.name }}</a>
+  <span class="sep">/</span>
+  <span>{{ task.title|truncatechars:40 }}</span>
+</div>
+
+<div class="page-head">
+  <div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px">
+      <span class="badge badge-{{ task.status }}">{{ task.get_status_display }}</span>
+      <span class="badge prio-{{ task.priority }}">{{ task.get_priority_display }}</span>
+      {% if task.is_overdue %}<span class="badge prio-critical">Просрочено</span>{% endif %}
+    </div>
+    <h1 class="page-title">{{ task.title }}</h1>
+    <p class="page-sub">Проект: {{ task.project.name }}</p>
+  </div>
+  <div class="page-actions">
+    <form method="post" action="{% url 'tasks:task_toggle' task.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="btn {% if task.is_done %}btn-soft{% else %}btn-primary{% endif %}" type="submit">
+        {% if task.is_done %}Вернуть в работу{% else %}Отметить выполненной{% endif %}
+      </button>
+    </form>
+    <a class="btn btn-soft" href="{% url 'tasks:task_update' task.pk %}">Редактировать</a>
+    <a class="btn btn-ghost" href="{% url 'tasks:task_delete' task.pk %}">Удалить</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="form-grid">
+    <div class="form-field">
+      <label>Дедлайн</label>
+      <div>
+        {% if task.due_date %}
+          <span class="{% if task.is_overdue %}due overdue{% endif %}">{{ task.due_date|date:"d.m.Y H:i" }}</span>
+          {% if task.is_overdue %}<span class="small muted">(просрочено)</span>{% endif %}
+        {% else %}
+          <span class="muted">не задан</span>
+        {% endif %}
+      </div>
+    </div>
+    <div class="form-field">
+      <label>Создана</label>
+      <div class="muted">{{ task.created_at|date:"d.m.Y H:i" }}</div>
+    </div>
+    <div class="form-field">
+      <label>Обновлена</label>
+      <div class="muted">{{ task.updated_at|date:"d.m.Y H:i" }}</div>
+    </div>
+    <div class="form-field">
+      <label>Выполнена</label>
+      <div class="muted">{% if task.completed_at %}{{ task.completed_at|date:"d.m.Y H:i" }}{% else %}—{% endif %}</div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="form-field">
+    <label>Описание</label>
+    <div style="white-space:pre-line;line-height:1.65;font-size:14px;color:#cbd5e6">
+      {{ task.description|default:"Описание не добавлено." }}
+    </div>
+  </div>
+</div>
+{% endblock %}

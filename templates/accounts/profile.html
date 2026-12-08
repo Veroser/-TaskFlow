@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Профиль — TaskFlow{% endblock %}
+{% block page_title %}Профиль{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Профиль</h1>
+    <p class="page-sub">Данные аккаунта и краткая статистика по задачам.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-soft" href="{% url 'accounts:password_change' %}">Сменить пароль</a>
+  </div>
+</div>
+
+<div class="profile-grid">
+  <aside class="card profile-card">
+    <div class="profile-avatar">{{ user.username|first|upper }}</div>
+    <h2>{{ user.username }}</h2>
+    <p class="muted">{{ user.email|default:"Email не указан" }}</p>
+
+    <div class="profile-meta">
+      <div><span>Дата регистрации</span><strong>{{ member_since|date:"d.m.Y" }}</strong></div>
+      <div><span>Последний вход</span><strong>{{ user.last_login|date:"d.m.Y H:i"|default:"—" }}</strong></div>
+      <div><span>Статус</span><strong>{% if user.is_staff %}Администратор{% else %}Пользователь{% endif %}</strong></div>
+    </div>
+
+    <div class="profile-stats">
+      <div class="profile-stat"><strong>{{ stats.projects }}</strong><span>Проектов</span></div>
+      <div class="profile-stat"><strong>{{ stats.tasks }}</strong><span>Задач</span></div>
+      <div class="profile-stat"><strong style="color:var(--green)">{{ stats.done }}</strong><span>Готово</span></div>
+      <div class="profile-stat"><strong style="color:var(--red)">{{ stats.overdue }}</strong><span>Просрочено</span></div>
+    </div>
+
+    <form method="post" action="{% url 'accounts:logout' %}" style="margin-top:18px">
+      {% csrf_token %}
+      <button class="btn btn-ghost btn-block" type="submit">Выйти из аккаунта</button>
+    </form>
+  </aside>
+
+  <div class="stack">
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">Последние выполненные</h2>
+        <a class="card-link" href="{% url 'tasks:task_list' %}?status=done">Все выполненные</a>
+      </div>
+      {% if recent %}
+        <div class="task-list">
+          {% for task in recent %}
+            {% include "partials/task_item.html" with task=task %}
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty">
+          <h3>Пока ничего не выполнено</h3>
+          <p>Отметьте задачу готовой — и она появится здесь.</p>
+          <a class="btn btn-soft btn-sm" href="{% url 'tasks:task_list' %}">Перейти к задачам</a>
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2 class="card-title">Аккаунт</h2></div>
+      <div class="form-grid">
+        <div class="form-field">
+          <label>Логин</label>
+          <div class="muted">{{ user.username }}</div>
+        </div>
+        <div class="form-field">
+          <label>Email</label>
+          <div class="muted">{{ user.email|default:"—" }}</div>
+        </div>
+        <div class="form-field">
+          <label>Дата регистрации</label>
+          <div class="muted">{{ member_since|date:"d.m.Y H:i" }}</div>
+        </div>
+        <div class="form-field">
+          <label>Сегодня</label>
+          <div class="muted">{{ today|date:"d.m.Y" }}</div>
+        </div>
+      </div>
+      <p class="small muted mt-16" style="line-height:1.6">
+        Пароль хранится в виде хеша — администратор не может его увидеть. Сменить пароль можно в любой момент.
+      </p>
+    </section>
+  </div>
+</div>
+{% endblock %}

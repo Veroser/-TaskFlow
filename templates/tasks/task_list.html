@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Все задачи — TaskFlow{% endblock %}
+{% block page_title %}Все задачи{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Все задачи</h1>
+    <p class="page-sub">Найдено задач: {{ total_count }}. Используйте фильтры, чтобы сузить список.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-primary" href="{% url 'tasks:task_create' %}">+ Новая задача</a>
+  </div>
+</div>
+
+<form method="get" class="filters">
+  <div class="filter-field filter-grow">
+    <label for="q">Поиск</label>
+    <input class="input" id="q" type="search" name="q" value="{{ query }}" placeholder="Название, описание или проект">
+  </div>
+  <div class="filter-field">
+    <label for="project">Проект</label>
+    <select id="project" name="project">
+      <option value="">Все</option>
+      {% for project in projects %}
+        <option value="{{ project.pk }}" {% if project_id == project.pk|stringformat:"s" %}selected{% endif %}>{{ project.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter-field">
+    <label for="status">Статус</label>
+    <select id="status" name="status">
+      <option value="">Все</option>
+      {% for value, label in status_choices %}
+        <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter-field">
+    <label for="priority">Приоритет</label>
+    <select id="priority" name="priority">
+      <option value="">Все</option>
+      {% for value, label in priority_choices %}
+        <option value="{{ value }}" {% if priority == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <label class="filter-check">
+    <input type="checkbox" name="overdue" value="1" {% if only_overdue %}checked{% endif %}>
+    Только просроченные
+  </label>
+  <button class="btn btn-soft" type="submit">Применить</button>
+  {% if query or status or priority or project_id or only_overdue %}
+    <a class="btn btn-ghost" href="{% url 'tasks:task_list' %}">Сбросить</a>
+  {% endif %}
+</form>
+
+{% if tasks %}
+  <div class="task-list">
+    {% for task in tasks %}
+      {% include "partials/task_item.html" with task=task %}
+    {% endfor %}
+  </div>
+  {% include "partials/pagination.html" %}
+{% else %}
+  <div class="empty">
+    <div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg></div>
+    {% if query or status or priority or project_id or only_overdue %}
+      <h3>Ничего не найдено</h3>
+      <p>Под выбранные условия задач нет. Попробуйте сбросить фильтры.</p>
+      <a class="btn btn-soft" href="{% url 'tasks:task_list' %}">Сбросить фильтры</a>
+    {% else %}
+      <h3>Задач пока нет</h3>
+      <p>Создайте задачу — без проекта она не сохранится, поэтому начните с проекта, если его ещё нет.</p>
+      <a class="btn btn-primary" href="{% url 'tasks:task_create' %}">Создать задачу</a>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

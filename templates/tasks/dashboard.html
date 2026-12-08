@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% load task_extras %}
+
+{% block title %}Дашборд — TaskFlow{% endblock %}
+{% block page_title %}Дашборд{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Привет, {{ user.username }}!</h1>
+    <p class="page-sub">
+      Сегодня {% now "j E Y" %}.
+      {% if stats.overdue %}
+        Просрочено задач: {{ stats.overdue }} — стоит заняться ими в первую очередь.
+      {% elif stats.total %}
+        Просрочек нет. Выполнено {{ stats.completion_rate }}% всех задач — хороший темп.
+      {% else %}
+        Создайте первый проект и добавьте в него задачи.
+      {% endif %}
+    </p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-soft" href="{% url 'tasks:project_create' %}">+ Новый проект</a>
+    <a class="btn btn-primary" href="{% url 'tasks:task_create' %}">+ Задача</a>
+  </div>
+</div>
+
+<section class="stat-grid">
+  <article class="stat-card" style="--tone: var(--accent)">
+    <div class="stat-top">
+      <span class="stat-label">Активные задачи</span>
+      <span class="stat-icon"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg></span>
+    </div>
+    <div class="stat-value">{{ stats.open }}</div>
+    <div class="stat-hint">из {{ stats.total }} задач всего</div>
+  </article>
+  <article class="stat-card" style="--tone: var(--red)">
+    <div class="stat-top">
+      <span class="stat-label">Просрочено</span>
+      <span class="stat-icon"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>
+    </div>
+    <div class="stat-value" style="color: var(--red)">{{ stats.overdue }}</div>
+    <div class="stat-hint">требуют внимания</div>
+  </article>
+  <article class="stat-card" style="--tone: var(--amber)">
+    <div class="stat-top">
+      <span class="stat-label">Дедлайны на неделе</span>
+      <span class="stat-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+    </div>
+    <div class="stat-value">{{ stats.due_week }}</div>
+    <div class="stat-hint">в ближайшие 7 дней</div>
+  </article>
+  <article class="stat-card" style="--tone: var(--green)">
+    <div class="stat-top">
+      <span class="stat-label">Выполнено за 7 дней</span>
+      <span class="stat-icon"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span>
+    </div>
+    <div class="stat-value" style="color: var(--green)">{{ stats.done_week }}</div>
+    <div class="stat-hint">за последнюю неделю</div>
+  </article>
+</section>
+
+<div class="dashboard-grid">
+  <div class="stack">
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">Требует внимания</h2>
+        <a class="card-link" href="{% url 'tasks:task_list' %}?overdue=1">Все просроченные</a>
+      </div>
+      {% if overdue_tasks %}
+        <div class="task-list">
+          {% for task in overdue_tasks %}
+            {% include "partials/task_item.html" with task=task %}
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty">
+          <div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>
+          <h3>Просроченных задач нет</h3>
+          <p>Отличная работа — все дедлайны под контролем.</p>
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">Ближайшие дедлайны</h2>
+        <a class="card-link" href="{% url 'tasks:task_list' %}">Все задачи</a>
+      </div>
+      {% if upcoming_tasks %}
+        <div class="task-list">
+          {% for task in upcoming_tasks %}
+            {% include "partials/task_item.html" with task=task %}
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty">
+          <h3>На неделе дедлайнов нет</h3>
+          <p>Самое время заняться задачами без срока или запланировать новые.</p>
+          <a class="btn btn-primary btn-sm" href="{% url 'tasks:task_create' %}">Добавить задачу</a>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">Общий прогресс</h2>
+        <span class="badge badge-done">{{ stats.completion_rate }}%</span>
+      </div>
+      <div class="progress" style="height: 10px; --project-color: var(--accent)">
+        <span style="width: {{ stats.completion_rate }}%"></span>
+      </div>
+      <div class="project-foot" style="margin-top: 10px">
+        <span>Выполнено {{ stats.done }} из {{ stats.total }}</span>
+        <span>{{ stats.open }} в работе</span>
+      </div>
+      <div class="divider"></div>
+      <p class="small muted" style="line-height:1.6">
+        Прогресс считается по всем задачам во всех активных проектах. Архивированные проекты не учитываются.
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">Мои проекты</h2>
+        <a class="card-link" href="{% url 'tasks:project_list' %}">Все проекты</a>
+      </div>
+      {% if projects %}
+        <div class="task-list">
+          {% for project in projects %}
+            <a class="mini-project" href="{{ project.get_absolute_url }}">
+              <span class="project-dot" style="--project-color: {{ project.color }}"></span>
+              <span class="mini-project-info">
+                <span class="mini-project-name">{{ project.name }}</span>
+                <span class="mini-project-meta">{{ project.done_count }} из {{ project.total_count }} задач</span>
+              </span>
+              <span class="badge badge-todo">{{ project.done_count|percent:project.total_count }}%</span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty">
+          <h3>Проектов пока нет</h3>
+          <p>Создайте проект, чтобы группировать задачи по направлениям.</p>
+          <a class="btn btn-primary btn-sm" href="{% url 'tasks:project_create' %}">Создать проект</a>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}
