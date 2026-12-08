@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+*.sqlite3
+db.sqlite3
+db.sqlite3-journal
+
+# Django
+staticfiles/
+media/
+*.log
+.env
+.env.*
+!.env.example
+
+# Тесты и инструменты
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+.mypy_cache/
+
+# Редакторы и ОС
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Презентация: исходники оставляем, временные файлы — нет
+~$*.pptx
